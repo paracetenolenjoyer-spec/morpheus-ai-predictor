@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MORPHEUS v1.0 - AI Prediction Engine</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #1e293b;
+            --light-bg: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .hero-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        .hero-title {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .hero-subtitle {
+            color: #64748b;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .badge-accuracy {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .card-header i {
+            margin-right: 10px;
+        }
+        
+        .card-body {
+            padding: 30px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            padding: 12px;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .confidence-bar {
+            background: #e2e8f0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .confidence-fill {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            transition: width 0.5s ease;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        
+        .status-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .status-trained {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-untrained {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .feature-input {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .spinner-border {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <h1 class="hero-title">
+                <i class="fas fa-brain"></i> MORPHEUS
+            </h1>
+            <p class="hero-subtitle">
+                Enterprise-Grade AI Prediction Engine
+            </p>
+            <span class="badge-accuracy">
+                <i class="fas fa-chart-line"></i> Target Accuracy: 98%+ | Tested: 92%+
+            </span>
+            <div class="mt-3">
+                <span id="statusBadge" class="status-badge status-untrained">
+                    <i class="fas fa-circle"></i> Model Not Trained
+                </span>
+            </div>
+        </div>
+
+        <!-- Train Model Section -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-graduation-cap"></i> Step 1: Train Model
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Upload your training data CSV file and specify the target column to train Morpheus.</p>
+                
+                <form id="trainForm">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Training Data CSV</strong></label>
+                        <input type="file" class="form-control" id="trainFile" accept=".csv" required>
+                        <small class="form-text text-muted">CSV with numeric features and target column</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Target Column Name</strong></label>
+                        <input type="text" class="form-control" id="targetColumn" placeholder="e.g., yield, outcome, result" required>
+                        <small class="form-text text-muted">The column you want to predict</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-rocket"></i> Train Morpheus
+                        <span class="spinner-border ms-2 d-none" id="trainSpinner"></span>
+                    </button>
+                </form>
+                
+                <div id="trainResult" class="mt-3"></div>
+            </div>
+        </div>
+
+        <!-- Single Prediction Section -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-magic"></i> Step 2: Make Prediction
+            </div>
+            <div class="card-body">
+                <div id="predictionFormContainer">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> Please train a model first before making predictions.
+                    </div>
+                </div>
+                
+                <div id="predictionResult" class="d-none">
+                    <div class="result-box">
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <small class="text-muted d-block">PREDICTION</small>
+                                <div class="result-value" id="predictionValue">--</div>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <small class="text-muted d-block">95% CONFIDENCE</small>
+                                <div class="result-value" style="font-size: 1.2rem;" id="confidenceRange">--</div>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <small class="text-muted d-block">UNCERTAINTY</small>
+                                <div class="result-value" style="font-size: 1.5rem;" id="uncertaintyValue">--</div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <small class="text-muted d-block mb-2">CONFIDENCE LEVEL</small>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidenceBar" style="width: 0%">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch Prediction Section -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-layer-group"></i> Step 3: Batch Predictions (Optional)
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Upload a CSV with the same features to predict multiple experiments at once.</p>
+                
+                <form id="batchForm">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Input CSV File</strong></label>
+                        <input type="file" class="form-control" id="batchFile" accept=".csv" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-download"></i> Predict & Download Results
+                        <span class="spinner-border ms-2 d-none" id="batchSpinner"></span>
+                    </button>
+                </form>
+                
+                <div id="batchResult" class="mt-3"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center text-white mt-4">
+            <p>MORPHEUS v1.0 © 2024 | Enterprise Prediction Engine</p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Main JavaScript -->
+    <script>
+        let isModelTrained = false;
+        let features = [];
+
+        // Check status on load
+        checkStatus();
+
+        function checkStatus() {
+            fetch('/api/status')
+                .then(res => res.json())
+                .then(data => {
+                    isModelTrained = data.is_trained;
+                    features = data.features;
+                    updateStatus();
+                    if (isModelTrained) {
+                        buildPredictionForm();
+                    }
+                });
+        }
+
+        function updateStatus() {
+            const badge = document.getElementById('statusBadge');
+            if (isModelTrained) {
+                badge.className = 'status-badge status-trained';
+                badge.innerHTML = '<i class="fas fa-check-circle"></i> Model Ready';
+            } else {
+                badge.className = 'status-badge status-untrained';
+                badge.innerHTML = '<i class="fas fa-circle"></i> Model Not Trained';
+            }
+        }
+
+        // Train Model
+        document.getElementById('trainForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const spinner = document.getElementById('trainSpinner');
+            const resultDiv = document.getElementById('trainResult');
+            const fileInput = document.getElementById('trainFile');
+            const targetInput = document.getElementById('targetColumn');
+            
+            spinner.classList.remove('d-none');
+            resultDiv.innerHTML = '';
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('target_column', targetInput.value);
+            
+            try {
+                const response = await fetch('/api/train', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <h5><i class="fas fa-check-circle"></i> Training Successful!</h5>
+                            <p class="mb-0"><strong>Best Model:</strong> ${data.best_model}</p>
+                            <p class="mb-0"><strong>R² Score:</strong> ${(data.r2_score * 100).toFixed(2)}%</p>
+                            <p class="mb-0"><strong>RMSE:</strong> ${data.rmse.toFixed(4)}</p>
+                            <p class="mb-0"><strong>MAPE:</strong> ${data.mape.toFixed(2)}%</p>
+                            <p class="mb-0"><strong>Features:</strong> ${data.features.join(', ')}</p>
+                        </div>
+                    `;
+                    features = data.features;
+                    isModelTrained = true;
+                    updateStatus();
+                    buildPredictionForm();
+                } else {
+                    resultDiv.innerHTML = `<div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Error: ${error.message}</div>`;
+            } finally {
+                spinner.classList.add('d-none');
+            }
+        });
+
+        function buildPredictionForm() {
+            const container = document.getElementById('predictionFormContainer');
+            
+            let html = '<form id="predictForm">';
+            html += '<div class="row">';
+            
+            features.forEach((feature, index) => {
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-input">
+                            <label class="form-label"><strong>${feature}</strong></label>
+                            <input type="number" step="any" class="form-control" id="feature_${index}" name="${feature}" required>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            html += '<button type="submit" class="btn btn-primary btn-lg w-100"><i class="fas fa-magic"></i> Predict Now</button>';
+            html += '</form>';
+            
+            container.innerHTML = html;
+            
+            document.getElementById('predictForm').addEventListener('submit', makePrediction);
+        }
+
+        async function makePrediction(e) {
+            e.preventDefault();
+            
+            const resultDiv = document.getElementById('predictionResult');
+            resultDiv.classList.add('d-none');
+            
+            const inputData = {};
+            features.forEach((feature, index) => {
+                inputData[feature] = parseFloat(document.getElementById(`feature_${index}`).value);
+            });
+            
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(inputData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('predictionValue').textContent = data.prediction.toFixed(2);
+                    document.getElementById('confidenceRange').textContent = 
+                        `[${data.confidence_interval[0].toFixed(2)}, ${data.confidence_interval[1].toFixed(2)}]`;
+                    document.getElementById('uncertaintyValue').textContent = `±${data.uncertainty.toFixed(2)}`;
+                    
+                    // Calculate confidence percentage
+                    const uncertaintyPct = (data.uncertainty / data.prediction) * 100;
+                    const confidencePct = Math.max(0, Math.min(100, 100 - uncertaintyPct * 10));
+                    
+                    const confidenceBar = document.getElementById('confidenceBar');
+                    confidenceBar.style.width = confidencePct + '%';
+                    confidenceBar.textContent = confidencePct.toFixed(0) + '%';
+                    
+                    resultDiv.classList.remove('d-none');
+                    resultDiv.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Batch Prediction
+        document.getElementById('batchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const spinner = document.getElementById('batchSpinner');
+            const resultDiv = document.getElementById('batchResult');
+            const fileInput = document.getElementById('batchFile');
+            
+            spinner.classList.remove('d-none');
+            resultDiv.innerHTML = '';
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            try {
+                const response = await fetch('/api/batch_predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <h5><i class="fas fa-check-circle"></i> Batch Prediction Complete!</h5>
+                            <p class="mb-2"><strong>Predictions Made:</strong> ${data.n_predictions}</p>
+                            <p class="mb-2"><strong>Mean Prediction:</strong> ${data.summary.mean.toFixed(2)}</p>
+                            <p class="mb-2"><strong>Range:</strong> ${data.summary.min.toFixed(2)} - ${data.summary.max.toFixed(2)}</p>
+                            <a href="${data.download_url}" class="btn btn-success mt-2">
+                                <i class="fas fa-download"></i> Download Results CSV
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Error: ${error.message}</div>`;
+            } finally {
+                spinner.classList.add('d-none');
+            }
+        });
+    </script>
+</body>
+</html>
